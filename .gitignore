@@ -1,0 +1,12 @@
+.venv/
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+data/
+*.db
+*.sqlite
+*.log
+.DS_Store
+Thumbs.db
+PyWhatKit_DB.txt

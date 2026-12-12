@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WhatsApp Messenger • Automation &amp; Analytics</title>
+  <link rel="stylesheet" href="/static/style.css" />
+</head>
+<body>
+  <div class="wa-app">
+    <!-- Far-Left WhatsApp Navigation Rail -->
+    <aside class="wa-rail" aria-label="Primary Navigation">
+      <div class="rail-top">
+        <div class="wa-logo" title="Automated WhatsApp Messenger">WA</div>
+
+        <button class="rail-btn active" data-view="chatsView" title="Chats &amp; Dispatch">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M12 2C6.48 2 2 6.14 2 11.25c0 2.89 1.44 5.47 3.72 7.16L4.5 22l3.89-1.95c1.13.31 2.35.48 3.61.48 5.52 0 10-4.14 10-9.28C22 6.14 17.52 2 12 2zm1 12H7v-2h6v2zm4-4H7V8h10v2z"/></svg>
+          <span>Chats</span>
+        </button>
+
+        <button class="rail-btn" data-view="scheduleView" title="Scheduled Reminders &amp; Queue">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M12 2a10 10 0 1010 10A10 10 0 0012 2zm1 10.41l3.29 3.3-1.42 1.41L11 13.24V6h2z"/></svg>
+          <span>Queue</span>
+          <em id="railPendingBadge" class="rail-badge hidden">0</em>
+        </button>
+
+        <button class="rail-btn" data-view="contactsView" title="Contacts &amp; Bulk Groups">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5s-3 1.34-3 3 1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/></svg>
+          <span>Contacts</span>
+        </button>
+
+        <button class="rail-btn" data-view="analyticsView" title="Data Analysis &amp; Insights">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M5 9.2h3V19H5zM10.6 5h2.8v14h-2.8zm5.6 8H19v6h-2.8z"/></svg>
+          <span>Analysis</span>
+        </button>
+
+        <button class="rail-btn" data-view="templatesView" title="Business Templates">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8zm2 16H8v-2h8zm0-4H8v-2h8zm-3-5V3.5L18.5 9z"/></svg>
+          <span>Templates</span>
+        </button>
+      </div>
+
+      <div class="rail-bottom">
+        <button id="themeToggleBtn" class="rail-btn" title="Switch Light / Dark WhatsApp Theme">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M12 3a9 9 0 109 9c0-.46-.04-.92-.1-1.36a5.389 5.389 0 01-4.4 2.26 5.403 5.403 0 01-3.14-9.8c-.44-.06-.9-.1-1.36-.1z"/></svg>
+          <span>Theme</span>
+        </button>
+        <button id="workerToggleBtn" class="rail-btn" title="Toggle Background Scheduler">
+          <span id="workerDot" class="status-dot dot-warn"></span>
+          <span id="workerLabel">Worker</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- VIEW 1: AUTHENTIC WHATSAPP WEB 2-PANE CHATS -->
+    <section id="chatsView" class="view-pane active wa-split">
+      <!-- Left Chat List Sidebar -->
+      <aside class="wa-sidebar">
+        <header class="wa-header">
+          <h1 class="wa-title">WhatsApp</h1>
+          <div class="icon-group">
+            <button id="seedDemoBtn" class="chip-btn" title="Load sample contacts, chats &amp; analytics">Demo Data</button>
+            <button id="runDueTopBtn" class="chip-btn chip-green" title="Process due scheduled messages now">Run Due</button>
+            <button id="newBroadcastBtn" class="icon-btn" title="New Phone / Bulk / WhatsApp Group Chat">+</button>
+          </div>
+        </header>
+
+        <div class="wa-search-wrap">
+          <div class="wa-search-box">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M15.5 14h-.79l-.28-.27A6.47 6.47 0 0016 9.5 6.5 6.5 0 109.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>
+            <input type="text" id="chatSearchInput" placeholder="Search or enter phone (+91..., 98765...)" autocomplete="off" />
+          </div>
+          <div id="searchRegionHint" class="region-hint hidden"></div>
+          <div class="filter-pills">
+            <button class="filter-pill active" data-filter="all">All</button>
+            <button class="filter-pill" data-filter="contact">Contacts</button>
+            <button class="filter-pill" data-filter="group">Groups</button>
+            <button class="filter-pill" data-filter="scheduled">Scheduled</button>
+          </div>
+        </div>
+
+        <div id="chatList" class="wa-chat-list"></div>
+      </aside>
+
+      <!-- Right Active Chat Stage -->
+      <main class="wa-stage">
+        <!-- Empty Welcome Screen (when no chat selected) -->
+        <div id="chatWelcome" class="wa-welcome">
+          <div class="welcome-card">
+            <div class="welcome-emblem">WA</div>
+            <h2>Automated WhatsApp Messenger</h2>
+            <p>Select a contact or bulk recipient group from the left, or enter a new phone number to send messages, schedule reminders, and attach media via <strong>Selenium</strong> or <strong>PyWhatKit</strong>.</p>
+            <div class="welcome-actions">
+              <button id="welcomeDemoBtn" class="btn btn-primary">Load Sample Chats &amp; Analytics</button>
+              <button id="welcomeNewBtn" class="btn btn-secondary">Start New Chat / Bulk Send</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Active Conversation Container -->
+        <div id="chatActive" class="wa-active hidden">
+          <header class="wa-header wa-chat-header">
+            <div class="chat-peer">
+              <div id="activeAvatar" class="avatar">A</div>
+              <div>
+                <div id="activeTitle" class="peer-name">Contact Name</div>
+                <div id="activeSubtitle" class="peer-sub">+14155550101</div>
+              </div>
+            </div>
+            <div class="chat-header-controls">
+              <label class="inline-select">
+                <span>Engine:</span>
+                <select id="activeEngineSelect">
+                  <option value="selenium">Selenium</option>
+                  <option value="pywhatkit">PyWhatKit</option>
+                  <option value="mock">Mock (Dry Run)</option>
+                </select>
+              </label>
+              <label class="inline-select">
+                <span>Type:</span>
+                <select id="activeJobTypeSelect">
+                  <option value="message">Message</option>
+                  <option value="reminder">Reminder</option>
+                  <option value="campaign">Campaign</option>
+                </select>
+              </label>
+            </div>
+          </header>
+
+          <!-- WhatsApp Doodle Wallpaper + Bubbles -->
+          <div id="chatMessages" class="wa-messages-canvas"></div>
+
+          <!-- Optional Expandable Schedule / Template / Attachment Tray -->
+          <div id="composeTray" class="wa-compose-tray hidden">
+            <div id="traySchedule" class="tray-section hidden">
+              <label>Schedule Future Time
+                <input type="datetime-local" id="trayScheduleTime" />
+              </label>
+              <label>Repeat Reminder
+                <select id="trayRecurrence">
+                  <option value="none">One-Time</option>
+                  <option value="hourly">Hourly</option>
+                  <option value="daily">Daily</option>
+                  <option value="weekly">Weekly</option>
+                  <option value="monthly">Monthly</option>
+                  <option value="interval_minutes:30">Every 30 Minutes</option>
+                </select>
+              </label>
+              <button type="button" id="clearScheduleBtn" class="btn btn-sm btn-secondary">Clear (Send Now)</button>
+            </div>
+
+            <div id="trayTemplate" class="tray-section hidden">
+              <label>Template
+                <select id="trayTemplateSelect">
+                  <option value="">-- Select Template --</option>
+                </select>
+              </label>
+              <label>Template Variables (JSON)
+                <input type="text" id="trayVariables" placeholder='{"company":"Acme","due_date":"Dec 15"}' />
+              </label>
+            </div>
+
+            <div id="trayMedia" class="tray-section hidden">
+              <label>Attach File (Image, PDF, Video, Doc)
+                <input type="file" id="trayFileInput" />
+              </label>
+              <span id="trayFileStatus" class="muted"></span>
+              <button type="button" id="clearMediaBtn" class="btn btn-sm btn-secondary">Remove</button>
+            </div>
+          </div>
+
+          <div id="composerToast" class="wa-toast hidden"></div>
+
+          <!-- Authentic Bottom WhatsApp Input Bar -->
+          <form id="waComposeForm" class="wa-compose-bar">
+            <button type="button" id="btnToggleMedia" class="compose-icon-btn" title="Attach Photo, Video or Document">
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M16.5 6v11.5a4 4 0 01-8 0V5a2.5 2.5 0 015 0v10.5a1 1 0 01-2 0V6H10v9.5a2.5 2.5 0 005 0V5a4 4 0 00-8 0v12.5a5.5 5.5 0 0011 0V6h-1.5z"/></svg>
+            </button>
+            <button type="button" id="btnToggleTemplate" class="compose-icon-btn" title="Insert Business Template">
+              <svg viewBox="0 0 24 24" width="21" height="21" fill="currentColor"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8zm2 16H8v-2h8zm0-4H8v-2h8zm-3-5V3.5L18.5 9z"/></svg>
+            </button>
+            <button type="button" id="btnToggleSchedule" class="compose-icon-btn" title="Schedule Future Time &amp; Recurrence">
+              <svg viewBox="0 0 24 24" width="21" height="21" fill="currentColor"><path d="M12 2a10 10 0 1010 10A10 10 0 0012 2zm1 10.41l3.29 3.3-1.42 1.41L11 13.24V6h2z"/></svg>
+            </button>
+
+            <textarea id="waMessageInput" rows="1" placeholder="Type a message (Enter to send, Shift+Enter for new line)"></textarea>
+
+            <button type="submit" id="waSendBtn" class="wa-send-btn" title="Send / Schedule Message">
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/></svg>
+            </button>
+          </form>
+        </div>
+      </main>
+    </section>
+
+    <!-- VIEW 2: SCHEDULED REMINDERS & DISPATCH QUEUE -->
+    <section id="scheduleView" class="view-pane page-pad">
+      <div class="page-head">
+        <div>
+          <h2>Scheduled Messages &amp; Delivery Queue</h2>
+          <p class="muted">Track future reminders, recurring campaigns, automatic retries, and export CSV reports.</p>
+        </div>
+        <div class="head-actions">
+          <button id="queueRunDueBtn" class="btn btn-primary">Run Due Jobs Now</button>
+          <button id="queueRefreshBtn" class="btn btn-secondary">Refresh</button>
+        </div>
+      </div>
+
+      <div class="panel-card">
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Title</th>
+                <th>Target</th>
+                <th>Engine</th>
+                <th>Scheduled (UTC)</th>
+                <th>Recurrence</th>
+                <th>Delivered</th>
+                <th>Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="jobsTbody"></tbody>
+          </table>
+        </div>
+        <div id="jobDetailsDrawer" class="drawer hidden"></div>
+      </div>
+    </section>
+
+    <!-- VIEW 3: CONTACTS, CSV IMPORT & BULK GROUPS -->
+    <section id="contactsView" class="view-pane page-pad">
+      <div class="page-head">
+        <div>
+          <h2>Contacts &amp; Bulk Recipient Groups</h2>
+          <p class="muted">Manage E.164 verified phone numbers, opt-out compliance (DND), CSV imports, and broadcast groups.</p>
+        </div>
+      </div>
+
+      <div class="two-col-grid">
+        <form id="contactForm" class="panel-card form-stack">
+          <h3>Add / Update Contact</h3>
+          <input type="text" id="cName" placeholder="Full Name" required />
+          <input type="text" id="cPhone" placeholder="Phone (+91..., +1..., or local)" required />
+          <div id="cPhoneRegionHint" class="region-hint hidden"></div>
+          <input type="email" id="cEmail" placeholder="Email (optional)" />
+          <input type="text" id="cTags" placeholder="Tags (vip, billing)" />
+          <button type="submit" class="btn btn-primary">Save Contact</button>
+        </form>
+
+        <form id="csvImportForm" class="panel-card form-stack">
+          <h3>Bulk CSV Contact Import</h3>
+          <input type="file" id="csvFileInput" accept=".csv" required />
+          <input type="text" id="csvGroupName" placeholder="Assign to Group (optional)" />
+          <button type="submit" class="btn btn-secondary">Import CSV</button>
+          <small class="muted">Required columns: <code>name, phone</code>. Extra columns become template variables.</small>
+        </form>
+      </div>
+
+      <div class="two-col-grid" style="margin-top: 16px;">
+        <form id="groupForm" class="panel-card form-stack">
+          <h3>Create Bulk Recipient Group</h3>
+          <input type="text" id="gName" placeholder="Group Name (e.g. VIP Clients)" required />
+          <input type="text" id="gDesc" placeholder="Description" />
+          <button type="submit" class="btn btn-primary">Create Group</button>
+        </form>
+
+        <form id="groupMemberForm" class="panel-card form-stack">
+          <h3>Assign Contact to Group</h3>
+          <select id="gmGroupSelect"></select>
+          <select id="gmContactSelect"></select>
+          <button type="submit" class="btn btn-secondary">Add Member to Group</button>
+        </form>
+      </div>
+
+      <div class="two-col-grid" style="margin-top: 16px;">
+        <div class="panel-card">
+          <h3>Contacts</h3>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Name</th><th>Phone</th><th>Tags</th><th>Status</th><th>Actions</th></tr></thead>
+              <tbody id="contactsTbody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="panel-card">
+          <h3>Recipient Groups</h3>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Name</th><th>Members</th><th>Description</th><th>Actions</th></tr></thead>
+              <tbody id="groupsTbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 4: DATA ANALYSIS & DELIVERY INSIGHTS (HTML5 CANVAS) -->
+    <section id="analyticsView" class="view-pane page-pad">
+      <div class="page-head">
+        <div>
+          <h2>WhatsApp Delivery Data Analysis</h2>
+          <p class="muted">Statistical performance, time-series trends, engine comparison, and automated insights.</p>
+        </div>
+        <div class="head-actions">
+          <button id="analyticsDemoBtn" class="btn btn-secondary">Load Sample Data</button>
+          <button id="analyticsExportBtn" class="btn btn-secondary">Download JSON Report</button>
+          <button id="analyticsRefreshBtn" class="btn btn-primary">Refresh Analysis</button>
+        </div>
+      </div>
+
+      <!-- KPI Cards -->
+      <div class="kpi-grid">
+        <div class="kpi-card"><span>Total Dispatches</span><strong id="kTotal">0</strong></div>
+        <div class="kpi-card"><span>Delivered</span><strong id="kSent" class="txt-green">0</strong></div>
+        <div class="kpi-card"><span>Delivery Success Rate</span><strong id="kRate">100%</strong></div>
+        <div class="kpi-card"><span>Retry Recovery Rate</span><strong id="kRetry">0%</strong></div>
+        <div class="kpi-card"><span>Opt-Out Protected</span><strong id="kSkipped" class="txt-amber">0</strong></div>
+      </div>
+
+      <!-- Insights Banner -->
+      <div class="panel-card" style="margin-bottom: 16px;">
+        <h3>Automated Insights</h3>
+        <ul id="insightsList" class="insights-list"></ul>
+      </div>
+
+      <!-- 4 HTML5 Canvas Charts -->
+      <div class="charts-grid">
+        <div class="panel-card chart-card">
+          <h3>14-Day Dispatch Trend (Sent vs Failed vs Pending)</h3>
+          <canvas id="chartDailyTrend" height="240"></canvas>
+        </div>
+
+        <div class="panel-card chart-card">
+          <h3>Delivery Outcome Breakdown</h3>
+          <canvas id="chartStatusDonut" height="240"></canvas>
+        </div>
+
+        <div class="panel-card chart-card">
+          <h3>Engine Reliability Comparison (Selenium vs PyWhatKit vs Mock)</h3>
+          <canvas id="chartEnginePerf" height="240"></canvas>
+        </div>
+
+        <div class="panel-card chart-card">
+          <h3>24-Hour Send Distribution (Local Time)</h3>
+          <canvas id="chartHourlyDist" height="240"></canvas>
+        </div>
+      </div>
+
+      <div class="two-col-grid" style="margin-top: 16px;">
+        <div class="panel-card">
+          <h3>Top Active Recipients</h3>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Recipient</th><th>Target</th><th>Sent</th><th>Pending</th><th>Failed</th></tr></thead>
+              <tbody id="topRecipientsTbody"></tbody>
+            </table>
+          </div>
+        </div>
+        <div class="panel-card">
+          <h3>Failure Root-Cause Frequency</h3>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Error Message</th><th>Occurrences</th></tr></thead>
+              <tbody id="topErrorsTbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 5: BUSINESS NOTIFICATION TEMPLATES -->
+    <section id="templatesView" class="view-pane page-pad">
+      <div class="page-head">
+        <div>
+          <h2>Business Notification Templates</h2>
+          <p class="muted">Create reusable templates with <code>{name}</code>, <code>{company}</code>, <code>{due_date}</code> placeholders.</p>
+        </div>
+      </div>
+      <form id="templateForm" class="panel-card inline-form">
+        <input type="text" id="tName" placeholder="Template name (e.g. payment_due)" required />
+        <input type="text" id="tCategory" placeholder="Category" value="reminder" />
+        <input type="text" id="tBody" placeholder="Hi {name}, your appointment on {appointment_date} is confirmed." required />
+        <button type="submit" class="btn btn-primary">Save Template</button>
+      </form>
+      <div class="panel-card" style="margin-top: 16px;">
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Name</th><th>Category</th><th>Body</th></tr></thead>
+            <tbody id="templatesTbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Modal for starting a new ad-hoc phone, bulk list, or WhatsApp group chat -->
+  <div id="newChatModal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3>Start New WhatsApp Dispatch</h3>
+        <button id="closeModalBtn" class="icon-btn">&times;</button>
+      </div>
+      <form id="newChatForm" class="form-stack">
+        <label>Target Mode
+          <select id="ncTargetType">
+            <option value="phone">Individual Phone Number</option>
+            <option value="bulk_phones">Bulk Phone Numbers (comma-separated)</option>
+            <option value="whatsapp_group">WhatsApp Group Chat Name</option>
+          </select>
+        </label>
+        <label>Recipient / Group Target
+          <input type="text" id="ncTargetValue" placeholder="+919876543210 or local number" required />
+        </label>
+        <div id="ncRegionHint" class="region-hint hidden"></div>
+        <label>Campaign Title (optional)
+          <input type="text" id="ncTitle" placeholder="e.g. Weekend Promo" />
+        </label>
+        <button type="submit" class="btn btn-primary">Open in WhatsApp Composer</button>
+      </form>
+    </div>
+  </div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
